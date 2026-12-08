@@ -45,6 +45,8 @@ module mul16 #(
     state_next = state; // mac dinh: giu nguyen trang thai
     case (state)
     IDLE: if (req_valid) state_next = CALC;
+    CALC: if (cnt == CW'(LAST)) state_next = DONE;
+    DONE: if (resp_valid) state_next = IDLE;
     default: state_next = IDLE;
     endcase
     end
