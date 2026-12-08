@@ -1,4 +1,5 @@
 `timescale 1ns/1ps
+
 // =============================================================
 // Bo nhan W x W bit, giao tiep valid/ready. Dac ta: doc/dac-ta.md
 //
@@ -35,6 +36,18 @@ module mul16 #(
     logic [2*W-1:0] mcand;  // so bi nhan
     logic [W-1:0]   mplier; // so nhan
     logic [CW-1:0]  cnt;    // bo dem chu ky
+    // ---------- Bo dieu khien ----------
+    always_ff @(posedge clk) begin
+    if (reset) state <= IDLE;
+    else state <= state_next;
+    end
+    always_comb begin
+    state_next = state; // mac dinh: giu nguyen trang thai
+    case (state)
+    IDLE: if (req_valid) state_next = CALC;
+    default: state_next = IDLE;
+    endcase
+    end
 
     // ===== TAM THOI: gan hang so de bien dich duoc. Xoa o lab bo nhan. =====
     assign req_ready  = 1'b0;
