@@ -11,7 +11,7 @@ module mul16 #(
     parameter int W = 16
 ) (
     input  logic            clk,
-    input  logic            reset,
+    input  logic            rst,
     // phia yeu cau
     input  logic            req_valid,
     output logic            req_ready,
@@ -20,7 +20,7 @@ module mul16 #(
     // phia ket qua
     output logic            resp_valid,
     input  logic            resp_ready,
-    output logic [2*W-1:0]  prod
+    output logic [2*W-1:0]  p
 );
     // dd (lab bo nhan): kieu enum cho 3 trang thai, bien state va state_next
 
@@ -38,17 +38,17 @@ module mul16 #(
     logic [CW-1:0]  cnt;    // bo dem chu ky
     // ---------- Bo dieu khien ----------
     always_ff @(posedge clk) begin
-    if (reset) state <= IDLE;
+    if (rst) state <= IDLE;
     else state <= state_next;
     end
     always_comb begin
-    state_next = state; // mac dinh: giu nguyen trang thai
-    case (state)
-    IDLE: if (req_valid) state_next = CALC;
-    CALC: if (cnt == CW'(LAST)) state_next = DONE;
-    DONE: if (resp_valid) state_next = IDLE;
-    default: state_next = IDLE;
-    endcase
+        state_next = state;
+        case (state)
+            IDLE: if (req_valid)            state_next = CALC;
+            CALC: if (cnt == LAST[CW-1:0])  state_next = DONE;
+            DONE: if (resp_ready)           state_next = IDLE;
+            default:                        state_next = IDLE;
+        endcase
     end
     // ---------- Datapath ----------
 
@@ -67,8 +67,8 @@ module mul16 #(
         end
     end
 
-    // ===== TAM THOI: gan hang so de bien dich duoc. Xoa o lab bo nhan. =====
-    assign req_ready  = 1'b0;
-    assign resp_valid = 1'b0;
-    assign prod       = '0;
+    // Ngo ra
+    assign req_ready  = (state == IDLE);
+    assign resp_valid = (state == DONE);
+    assign p          = acc;
 endmodule
